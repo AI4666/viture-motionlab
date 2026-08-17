@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VITURE MotionLab Pro — 3DoF & Hardware Control Testbench</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js for 3D spatial visualizer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+
+<body>
+    <div class="app-header">
+        <div class="brand">
+            <span class="logo-icon">🥽</span>
+            <div>
+                <h1>VITURE MotionLab Pro</h1>
+                <span class="sub-brand">Hardware Diagnostics, COM Port Controller & 3DoF Studio</span>
+            </div>
+        </div>
+        <div class="status-indicator" id="status-indicator">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="connection-status">CONNECTED: USB Serial Device (COM7)</span>
+        </div>
+    </div>
+
+    <!-- Device Connection Toolbar -->
+    <div class="device-toolbar">
+        <label for="device-select">Target Device / Port:</label>
+        <select id="device-select">
+            <option value="COM7" selected>USB Serial Device (COM7) [VITURE Pro Glasses - 0x35CA:0x101D]</option>
+            <option value="COM3">Communications Port (COM3)</option>
+            <option value="COM1">Communications Port (COM1)</option>
+            <option value="SIM">Simulation Mode — 3DoF Virtual Headset Emulator</option>
+        </select>
+        <button id="btn-device-connect" class="btn btn-connect">DISCONNECT</button>
+        <button id="btn-device-rescan" class="btn secondary">⟳ Rescan Ports</button>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- 3D Spatial Canvas Viewport -->
+        <div class="card viewport-card">
+            <div class="card-header">
+                <h2>3D Spatial Target Visualizer (3DoF Head Tracking)</h2>
+                <div class="viewport-actions">
+                    <button id="btn-recenter" class="btn secondary">Recenter 3DoF</button>
+                    <button id="btn-autodemo" class="btn secondary">Auto-Demo</button>
+                </div>
+            </div>
+            <div id="canvas-container"></div>
+            <div class="telemetry-overlay">
+                <div>PITCH: <span id="tele-pitch">+0.0°</span></div>
+                <div>ROLL: <span id="tele-roll">+0.0°</span></div>
+                <div>YAW: <span id="tele-yaw">+0.0°</span></div>
+            </div>
+        </div>
+
+        <!-- Hardware Control Panel & Diagnostics -->
+        <div class="card control-card">
+            <div class="card-header">
+                <h2>Device Diagnostics & Controls</h2>
+            </div>
+
+            <!-- Active Device Diagnostics Card -->
+            <div class="device-diag-box">
+                <div class="diag-title" id="diag-name">USB Serial Device (COM7)</div>
+                <div class="diag-subtitle" id="diag-ids">Port: COM7 | VID: 0x35CA | PID: 0x101D</div>
+                <div class="diag-status" id="diag-link">● Streaming 60Hz 3DoF IMU Pose Data</div>
+            </div>
+
+            <!-- Electrochromic Film -->
+            <div class="control-group">
+                <label for="film-tint">Electrochromic Lens Tint: <span id="film-val">0% (Clear)</span></label>
+                <input type="range" id="film-tint" min="0" max="100" value="0">
+                <div class="tint-preview" id="tint-preview"></div>
+            </div>
+
+            <!-- Audio Volume -->
+            <div class="control-group">
+                <label for="volume-control">Audio Volume: <span id="vol-val">5 / 8</span></label>
+                <input type="range" id="volume-control" min="0" max="8" value="5">
+            </div>
+
+            <!-- Display Mode -->
+            <div class="control-group">
+                <label for="display-mode">Display Mode:</label>
+                <select id="display-mode">
+                    <option value="2">1080p @ 120Hz (Standard)</option>
+                    <option value="0">1080p @ 60Hz</option>
+                    <option value="3">3D Side-by-Side 3840x1080 @ 60Hz</option>
+                </select>
+            </div>
+
+            <!-- Live Code Exporter snippet preview -->
+            <div class="control-group code-exporter">
+                <label>Generated Native C++ SDK Call:</label>
+                <pre><code id="cpp-snippet">xr_device_provider_set_film_mode(handle, 0.00f);
+xr_device_provider_set_volume(handle, 5);
+xr_device_provider_set_display_mode(handle, VITURE_DISPLAY_MODE_1080P_120HZ);</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
