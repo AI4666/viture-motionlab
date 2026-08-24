@@ -82,14 +82,14 @@ function init3D() {
     bridge.position.set(0, 0.2, 0);
     group.add(bridge);
 
-    // Temple Arms
+    // Temple Arms (extending backwards toward viewer)
     const armGeo = new THREE.BoxGeometry(0.1, 0.1, 2.0);
     const leftArm = new THREE.Mesh(armGeo, frameMat);
-    leftArm.position.set(-1.3, 0.2, -1.0);
+    leftArm.position.set(-1.3, 0.2, 1.0);
     group.add(leftArm);
 
     const rightArm = new THREE.Mesh(armGeo, frameMat);
-    rightArm.position.set(1.3, 0.2, -1.0);
+    rightArm.position.set(1.3, 0.2, 1.0);
     group.add(rightArm);
 
     headsetMesh = group;
@@ -103,7 +103,7 @@ function init3D() {
 function updateHeadsetRotation() {
     if (!headsetMesh) return;
     headsetMesh.rotation.x = THREE.MathUtils.degToRad(pitch);
-    headsetMesh.rotation.z = THREE.MathUtils.degToRad(roll);
+    headsetMesh.rotation.z = THREE.MathUtils.degToRad(-roll);
     headsetMesh.rotation.y = THREE.MathUtils.degToRad(yaw);
 
     document.getElementById('tele-pitch').textContent = (pitch >= 0 ? '+' : '') + pitch.toFixed(1) + '°';

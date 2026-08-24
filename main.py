@@ -361,7 +361,7 @@ class VitureMotionLabApp:
         dx = event.x - self.last_mouse_x
         dy = event.y - self.last_mouse_y
         self.sim_yaw += dx * 0.5
-        self.sim_pitch += dy * 0.5
+        self.sim_pitch -= dy * 0.5
         self.last_mouse_x = event.x
         self.last_mouse_y = event.y
 
@@ -383,16 +383,18 @@ class VitureMotionLabApp:
         lens_b = int(59 * (1 - tint) + 25 * tint)
         lens_color = f"#{lens_r:02x}{lens_g:02x}{lens_b:02x}"
         
-        # 3D Vertices for VITURE Pro Headset
+        # 3D Vertices for VITURE Pro Headset (facing forward / user-perspective view, balanced eye-level)
         raw_vertices = [
-            # Front Lens Frame (-X, +X, -Y, +Y, Z)
-            [-100, -35,  20], [ -10, -35,  20], [ -10,  15,  20], [-100,  15,  20], # Left Lens
-            [  10, -35,  20], [ 100, -35,  20], [ 100,  15,  20], [  10,  15,  20], # Right Lens
-            [ -10,  -5,  20], [  10,  -5,  20],                                   # Bridge
-            [-110, -40, -100], [110, -40, -100]                                   # Left & Right Temple arms
+            # Front Lens Frame (-X, +X, -Y, +Y, Z) at Z = -40 (facing forward away from viewer)
+            [-95, -25, -40], [ -12, -25, -40], [ -12,  25, -40], [-95,  25, -40], # 0..3: Left Lens
+            [  12, -25, -40], [ 95, -25, -40], [ 95,  25, -40], [  12,  25, -40], # 4..7: Right Lens
+            [ -12,  -5, -40], [  12,  -5, -40],                                   # 8, 9: Bridge
+            [-100, -15, -40], [ 100, -15, -40],                                   # 10, 11: Temple arm front hinges
+            [-105, -12,  60], [ 105, -12,  60],                                   # 12, 13: Temple arm rear (horizontal eye-level)
+            [-105,   8,  75], [ 105,   8,  75]                                    # 14, 15: Ear hooks
         ]
         
-        # Euler to Rotation Matrices
+        # Euler to Rotation Matrices (facing forward: pitch up tilts up, yaw left/right tracks correctly)
         p = math.radians(pitch_deg)
         r = math.radians(roll_deg)
         y = math.radians(yaw_deg)
@@ -437,9 +439,11 @@ class VitureMotionLabApp:
         # Draw Bridge
         self.canvas_3d.create_line(transformed[8][:2], transformed[9][:2], fill="#f97316", width=3)
         
-        # Draw Temple Arms
-        self.canvas_3d.create_line(transformed[0][:2], transformed[10][:2], fill="#38bdf8", width=2)
-        self.canvas_3d.create_line(transformed[5][:2], transformed[11][:2], fill="#38bdf8", width=2)
+        # Draw Temple Arms & Ear Hooks (from front lens hinges back horizontally to ears)
+        self.canvas_3d.create_line(transformed[10][:2], transformed[12][:2], fill="#38bdf8", width=2)
+        self.canvas_3d.create_line(transformed[12][:2], transformed[14][:2], fill="#38bdf8", width=2)
+        self.canvas_3d.create_line(transformed[11][:2], transformed[13][:2], fill="#38bdf8", width=2)
+        self.canvas_3d.create_line(transformed[13][:2], transformed[15][:2], fill="#38bdf8", width=2)
         
         # Orientation Axes Overlay
         self.canvas_3d.create_text(60, 20, text=f"PITCH: {pitch_deg:+.1f}°", fill="#38bdf8", font=("Consolas", 10, "bold"))
